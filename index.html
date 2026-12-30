@@ -4,11 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>من السعودية لحد بيتك | المتجر المتكامل</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cairo Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6.5.1 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Firebase Compat SDKs v10.12.2 -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -34,7 +41,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- TOAST -->
+    <!-- TOAST NOTIFICATION -->
     <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[200] w-[92%] max-w-sm rounded-2xl px-4 py-3 shadow-2xl border border-emerald-500/40 bg-slate-900 text-white flex items-center gap-3 fade-in">
         <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg shrink-0"></i>
         <div class="text-xs leading-snug">
@@ -92,7 +99,7 @@
         </div>
     </header>
 
-    <!-- MAIN -->
+    <!-- MAIN CONTENT -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-5 space-y-7">
         <!-- HERO BANNER -->
         <section class="relative rounded-3xl overflow-hidden shadow-lg bg-saudi-dark text-white">
@@ -172,7 +179,7 @@
                 <span class="text-slate-600">|</span>
                 <button type="button" onclick="window.openCustomOrderModal()" class="text-slate-300 hover:text-white font-bold cursor-pointer">طلب مخصوص</button>
                 <span class="text-slate-600">|</span>
-                <span id="cloud-status" class="text-[10px] text-emerald-400 font-bold flex items-center gap-1"><i class="fa-solid fa-circle text-[7px]"></i> وضع محلي سريع (جاهز للربط بـ Firebase)</span>
+                <span id="cloud-status" class="text-[10px] text-amber-400 font-bold flex items-center gap-1"><i class="fa-solid fa-circle text-[7px]"></i> جاري الاتصال بـ Firebase...</span>
             </div>
         </div>
         <div class="max-w-6xl mx-auto px-4 pb-2 flex justify-end">
@@ -195,6 +202,7 @@
                     <div class="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
                         <img id="pm-img" src="" onerror="this.src='https://placehold.co/600x600/e2e8f0/0f172a?text=Product'" class="w-full h-full object-cover" alt="">
                         <span id="pm-free-ship" class="hidden absolute bottom-3 right-3 px-3 py-1 rounded-full bg-saudi text-white text-xs font-black shadow">🚚 الشحن علينا</span>
+                        <span id="pm-custom-ship" class="hidden absolute bottom-3 right-3 px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-black shadow"></span>
                     </div>
                     <div class="space-y-4">
                         <h3 id="pm-name" class="text-lg sm:text-2xl font-black text-slate-900 leading-snug"></h3>
@@ -485,7 +493,7 @@
         </div>
     </div>
 
-    <!-- ADMIN LOGIN MODAL (CLEAN EMAIL/PASSWORD, NO HARDCODED PASSWORD IN UI) -->
+    <!-- ADMIN LOGIN MODAL -->
     <div id="admin-auth-modal" class="hidden fixed inset-0 z-[105] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
         <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4 text-center fade-in">
             <div class="w-12 h-12 rounded-2xl bg-slate-900 text-gold flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-shield-halved"></i></div>
@@ -496,9 +504,6 @@
             <form onsubmit="window.verifyAdminLogin(event)" class="space-y-3">
                 <input id="admin-login-email" type="email" required placeholder="البريد الإلكتروني للإدارة" class="w-full text-center rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold" dir="ltr">
                 <input id="admin-login-pass" type="password" required minlength="6" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full text-center rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tracking-widest">
-                <p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2 leading-relaxed">
-                    ملاحظة: يتم الحفظ محلياً الآن للمعاينة السريعة. عند الاستضافة الفعلية، ربط Firebase Auth يؤمّن الدخول بالكامل على السيرفر.
-                </p>
                 <div class="flex gap-2">
                     <button type="button" onclick="window.closeModal('admin-auth-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">إلغاء</button>
                     <button type="submit" id="admin-login-submit-btn" class="flex-1 py-2.5 rounded-xl bg-saudi text-white text-xs font-bold cursor-pointer">دخول</button>
@@ -564,8 +569,17 @@
                                 </label>
                                 <img id="ap-img-preview" src="" class="hidden w-10 h-10 rounded-lg object-cover border border-slate-300" alt="">
                                 <span id="ap-img-status" class="text-[11px] font-bold text-emerald-700"></span>
+                                <!-- PER-PRODUCT SHIPPING CONTROLS -->
+                                <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5">
+                                    <select id="ap-ship-mode" onchange="window.handleProductShipModeChange()" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                                        <option value="default">الشحن الافتراضي للمتجر</option>
+                                        <option value="free">الشحن علينا (مجاني - 0 ج.م)</option>
+                                        <option value="custom">سعر شحن مخصص لهذا المنتج</option>
+                                    </select>
+                                    <input id="ap-ship-fee" type="number" min="0" placeholder="سعر الشحن (ج.م)" class="hidden w-28 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-saudi">
+                                </div>
                                 <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
-                                    <input id="ap-freeship" type="checkbox" class="w-4 h-4 accent-saudi"> الشحن علينا (مجاني)
+                                    <input id="ap-freeship" type="checkbox" onchange="window.syncShipModeFromCheckbox(this.checked)" class="w-4 h-4 accent-saudi"> الشحن علينا (مجاني)
                                 </label>
                             </div>
                             <button type="submit" class="px-6 py-2.5 rounded-xl bg-saudi hover:bg-saudi-dark text-white text-xs font-bold cursor-pointer">حفظ المنتج</button>
@@ -788,10 +802,18 @@
 
     <script>
         /* =====================================================================
-           OPTIONAL FIREBASE CONFIG (for live hosting only)
-           Paste your real Firebase config below when deploying to live hosting.
+           FIREBASE CONFIG (pharma-pulse-e261b)
+           Replace the placeholder apiKey / messagingSenderId / appId with your
+           real values from Firebase Console -> Project Settings for live sync.
            ===================================================================== */
-        const FIREBASE_CONFIG = { /* paste your Firebase config here for live hosting */ };
+        const FIREBASE_CONFIG = {
+            apiKey: "PASTE_YOUR_API_KEY_HERE",
+            authDomain: "pharma-pulse-e261b.firebaseapp.com",
+            projectId: "pharma-pulse-e261b",
+            storageBucket: "pharma-pulse-e261b.appspot.com",
+            messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+            appId: "PASTE_YOUR_APP_ID"
+        };
 
         const STORAGE_KEY = 'saudi_to_home_clean_v5';
         const USER_STORAGE_KEY = 'saudi_to_home_user_v5';
@@ -825,6 +847,8 @@
                     oldPrice: 800,
                     stock: 15,
                     sizes: 'S, M, L, XL',
+                    shippingMode: 'free',
+                    shippingFee: 0,
                     freeShipping: true,
                     img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80'
                 },
@@ -838,6 +862,8 @@
                     oldPrice: 1450,
                     stock: 10,
                     sizes: '50ml, 100ml',
+                    shippingMode: 'default',
+                    shippingFee: 0,
                     freeShipping: false,
                     img: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80'
                 }
@@ -853,16 +879,17 @@
         let auth = null;
         let STORE_DOC_REF = null;
         let isAdminLoggedIn = false;
+        let cloudUnsubscribe = null;
 
         try {
-            if (window.firebase && FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+            if (window.firebase && FIREBASE_CONFIG && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE_') === -1) {
                 if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
                 db = window.firebase.firestore();
                 auth = window.firebase.auth();
                 STORE_DOC_REF = db.collection('store_data').doc('saudi_to_home_state');
             }
         } catch (err) {
-            console.warn('Optional Firebase loader skipped:', err);
+            console.warn('Firebase initialization skipped (fallback to local):', err);
         }
 
         function loadLocalUser() {
@@ -900,13 +927,48 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
                 if (STORE_DOC_REF) {
                     STORE_DOC_REF.set(copy).then(function() {
-                        setCloudStatus(true, 'متصل ومُزامَن لحظياً');
+                        setCloudStatus(true, 'متصل بـ Firebase ومُزامَن لحظياً');
                     }).catch(function() {
-                        setCloudStatus(true, 'وضع محلي سريع');
+                        setCloudStatus(false, 'وضع محلي مؤقت (تعذر الحفظ السحابي)');
                     });
+                } else {
+                    setCloudStatus(false, 'وضع محلي مؤقت');
                 }
             } catch (e) {
                 console.warn('saveState error:', e);
+                setCloudStatus(false, 'وضع محلي مؤقت');
+            }
+        }
+
+        function startRealtimeCloudSync() {
+            if (!STORE_DOC_REF) {
+                setCloudStatus(false, 'وضع محلي مؤقت');
+                return;
+            }
+            try {
+                if (cloudUnsubscribe) cloudUnsubscribe();
+                cloudUnsubscribe = STORE_DOC_REF.onSnapshot(function(doc) {
+                    if (doc && doc.exists) {
+                        const remote = doc.data() || {};
+                        state = Object.assign({}, JSON.parse(JSON.stringify(defaultState)), remote, {
+                            settings: Object.assign({}, defaultState.settings, remote.settings || {}),
+                            currentUser: state.currentUser
+                        });
+                        try {
+                            const copy = Object.assign({}, state);
+                            delete copy.currentUser;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
+                        } catch (e) {}
+                        renderAllViews();
+                    }
+                    setCloudStatus(true, 'متصل بـ Firebase ومُزامَن لحظياً');
+                }, function(err) {
+                    console.warn('Firestore onSnapshot fallback:', err);
+                    setCloudStatus(false, 'وضع محلي مؤقت');
+                });
+            } catch (err) {
+                console.warn('Firestore listener error:', err);
+                setCloudStatus(false, 'وضع محلي مؤقت');
             }
         }
 
@@ -1061,11 +1123,17 @@
                     }).join('') + '</div>'
                     : '';
                 const addBtnAction = sizes.length > 0 ? 'window.openProductModal(' + p.id + ')' : 'window.addToCart(' + p.id + ', 1)';
+                const shipMode = p.shippingMode || (p.freeShipping ? 'free' : 'default');
+                const shipBadge = shipMode === 'free'
+                    ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-saudi text-white text-[10px] font-black shadow">🚚 الشحن علينا</span>'
+                    : (shipMode === 'custom'
+                        ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black shadow">شحن ' + Number(p.shippingFee || 0) + ' ج.م</span>'
+                        : '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-800/85 text-white text-[10px] font-bold">شحن ' + state.settings.shippingFee + ' ج.م</span>');
                 return '<article class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between">' +
                     '<div class="relative aspect-square bg-slate-100 cursor-pointer" onclick="window.openProductModal(' + p.id + ')">' +
                         '<img src="' + escHtml(p.img || 'https://placehold.co/400x400/e2e8f0/0f172a?text=Product') + '" onerror="this.src=\'https://placehold.co/400x400/e2e8f0/0f172a?text=Product\'" alt="' + escHtml(p.name) + '" class="w-full h-full object-cover">' +
                         (hasDisc ? '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow">خصم ' + pct + '%</span>' : '') +
-                        (p.freeShipping ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-saudi text-white text-[10px] font-black shadow">🚚 الشحن علينا</span>' : '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-800/85 text-white text-[10px] font-bold">شحن ' + state.settings.shippingFee + ' ج.م</span>') +
+                        shipBadge +
                         '<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/95 text-slate-800 text-[10px] font-bold">' + escHtml(cat ? cat.name : '') + '</span>' +
                     '</div>' +
                     '<div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">' +
@@ -1123,7 +1191,15 @@
             document.getElementById('pm-stock').textContent = p.stock > 0 ? 'متاح بالمخزون: ' + p.stock : 'نفدت الكمية';
             document.getElementById('pm-price').textContent = p.price + ' ج.م';
             document.getElementById('pm-old-price').textContent = p.oldPrice && p.oldPrice > p.price ? p.oldPrice + ' ج.م' : '';
-            document.getElementById('pm-free-ship').classList.toggle('hidden', !p.freeShipping);
+            const shipMode = p.shippingMode || (p.freeShipping ? 'free' : 'default');
+            document.getElementById('pm-free-ship').classList.toggle('hidden', shipMode !== 'free');
+            const customShipEl = document.getElementById('pm-custom-ship');
+            if (shipMode === 'custom') {
+                customShipEl.textContent = '🚚 شحن مخصص: ' + Number(p.shippingFee || 0) + ' ج.م';
+                customShipEl.classList.remove('hidden');
+            } else {
+                customShipEl.classList.add('hidden');
+            }
 
             const sizes = parseSizes(p.sizes);
             const sizesWrapper = document.getElementById('pm-sizes-wrapper');
@@ -1304,17 +1380,29 @@
         }
         function openCartDrawer() { renderCartDrawer(); openModal('cart-drawer'); }
         function calcTotals() {
-            let subtotal = 0, allFree = cart.length > 0;
+            let subtotal = 0, allFree = cart.length > 0, customShippingTotal = 0, hasDefaultShippingItem = false;
             cart.forEach(function(item) {
                 const p = state.products.find(function(x) { return x.id === item.id; });
                 if (!p) return;
                 subtotal += p.price * item.qty;
-                if (!p.freeShipping) allFree = false;
+                const mode = p.shippingMode || (p.freeShipping ? 'free' : 'default');
+                if (mode === 'free') {
+                    // free shipping for this item
+                } else if (mode === 'custom') {
+                    allFree = false;
+                    customShippingTotal += Number(p.shippingFee || 0) * item.qty;
+                } else {
+                    allFree = false;
+                    hasDefaultShippingItem = true;
+                }
             });
             const meetsThreshold = Number(state.settings.freeShippingThreshold) > 0 && subtotal >= Number(state.settings.freeShippingThreshold);
-            const shipping = cart.length === 0 ? 0 : ((allFree || meetsThreshold) ? 0 : Number(state.settings.shippingFee));
+            let shipping = 0;
+            if (cart.length > 0 && !allFree && !meetsThreshold) {
+                shipping = customShippingTotal + (hasDefaultShippingItem ? Number(state.settings.shippingFee || 0) : 0);
+            }
             const discount = appliedCoupon ? Math.round(subtotal * (appliedCoupon.percent / 100)) : 0;
-            return { subtotal: subtotal, shipping: shipping, discount: discount, total: Math.max(0, subtotal + shipping - discount), freeApplied: allFree || meetsThreshold };
+            return { subtotal: subtotal, shipping: shipping, discount: discount, total: Math.max(0, subtotal + shipping - discount), freeApplied: allFree || meetsThreshold || shipping === 0 };
         }
         function renderCartDrawer() {
             const list = document.getElementById('cart-items-list');
@@ -1325,12 +1413,16 @@
                     const p = state.products.find(function(x) { return x.id === item.id; });
                     if (!p) return '';
                     const safeKey = escHtml(item.key);
+                    const mode = p.shippingMode || (p.freeShipping ? 'free' : 'default');
+                    const shipLabel = mode === 'free'
+                        ? '• الشحن علينا'
+                        : (mode === 'custom' ? '• شحن ' + Number(p.shippingFee || 0) + ' ج.م' : '• شحن ' + state.settings.shippingFee + ' ج.م');
                     return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200">' +
                         '<img src="' + escHtml(p.img) + '" onerror="this.src=\'https://placehold.co/80x80/e2e8f0/0f172a?text=P\'" class="w-12 h-12 rounded-xl object-cover shrink-0">' +
                         '<div class="flex-1 min-w-0">' +
                             '<p class="text-xs font-bold text-slate-900 truncate">' + escHtml(p.name) + '</p>' +
                             (item.size ? '<span class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-emerald-100 text-saudi text-[10px] font-black">المقاس: ' + escHtml(item.size) + '</span>' : '') +
-                            '<p class="text-[11px] font-bold text-saudi">' + p.price + ' ج.م ' + (p.freeShipping ? '• الشحن علينا' : '') + '</p>' +
+                            '<p class="text-[11px] font-bold text-saudi">' + p.price + ' ج.م ' + shipLabel + '</p>' +
                         '</div>' +
                         '<div class="flex items-center gap-1 shrink-0">' +
                             '<button type="button" onclick="window.changeQty(\'' + safeKey + '\', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-xs font-bold cursor-pointer">-</button>' +
@@ -1457,7 +1549,7 @@
             }).join('');
         }
 
-        // ADMIN AUTH (LOCAL FIRST-TIME SETUP OR FIREBASE AUTH WHEN CONFIGURED)
+        // ADMIN AUTH
         function getStoredAdminCreds() {
             try { const raw = localStorage.getItem(ADMIN_CREDS_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
         }
@@ -1586,6 +1678,31 @@
             reader.readAsDataURL(file);
         }
 
+        function handleProductShipModeChange() {
+            const mode = document.getElementById('ap-ship-mode').value;
+            const feeInp = document.getElementById('ap-ship-fee');
+            const freeCb = document.getElementById('ap-freeship');
+            if (mode === 'custom') {
+                feeInp.classList.remove('hidden');
+                feeInp.required = true;
+                freeCb.checked = false;
+            } else if (mode === 'free') {
+                feeInp.classList.add('hidden');
+                feeInp.required = false;
+                feeInp.value = 0;
+                freeCb.checked = true;
+            } else {
+                feeInp.classList.add('hidden');
+                feeInp.required = false;
+                freeCb.checked = false;
+            }
+        }
+        function syncShipModeFromCheckbox(checked) {
+            const modeSel = document.getElementById('ap-ship-mode');
+            modeSel.value = checked ? 'free' : 'default';
+            handleProductShipModeChange();
+        }
+
         function renderAdminAll() {
             const regularCats = state.categories.filter(function(c) { return !c.isSpecial; });
             document.getElementById('ap-cat').innerHTML = regularCats.length
@@ -1597,11 +1714,15 @@
                 ? '<div class="text-center py-8 text-slate-400 text-xs font-bold bg-slate-50 rounded-2xl border border-dashed border-slate-300">لا توجد منتجات مضافة بعد</div>'
                 : state.products.map(function(p) {
                     const cat = state.categories.find(function(c) { return c.id === p.categoryId; });
+                    const mode = p.shippingMode || (p.freeShipping ? 'free' : 'default');
+                    const shipInfo = mode === 'free'
+                        ? '<span class="text-emerald-700 font-bold">مجاني</span>'
+                        : (mode === 'custom' ? '<span class="text-amber-700 font-bold">' + Number(p.shippingFee || 0) + ' ج.م</span>' : 'افتراضي (' + state.settings.shippingFee + ' ج.م)');
                     return '<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white text-xs">' +
                         '<div class="flex items-center gap-2.5 min-w-0">' +
                             '<input type="checkbox" ' + (selectedBulkIds.has(p.id) ? 'checked' : '') + ' onchange="window.toggleBulk(' + p.id + ', this.checked)" class="w-4 h-4 accent-saudi shrink-0">' +
                             '<img src="' + escHtml(p.img) + '" onerror="this.src=\'https://placehold.co/60x60/e2e8f0/0f172a?text=P\'" class="w-10 h-10 rounded-lg object-cover shrink-0">' +
-                            '<div class="min-w-0"><p class="font-bold truncate">' + escHtml(p.name) + '</p><p class="text-[11px] text-slate-500">' + escHtml(cat ? cat.name : '') + ' • بيع: ' + p.price + ' ج.م • تكلفة: <span class="font-bold text-amber-700">' + (p.costPrice || 0) + ' ج.م</span> • كمية: ' + p.stock + (p.sizes ? ' • مقاسات: ' + escHtml(p.sizes) : '') + '</p></div>' +
+                            '<div class="min-w-0"><p class="font-bold truncate">' + escHtml(p.name) + '</p><p class="text-[11px] text-slate-500">' + escHtml(cat ? cat.name : '') + ' • بيع: ' + p.price + ' ج.م • تكلفة: <span class="font-bold text-amber-700">' + (p.costPrice || 0) + ' ج.م</span> • شحن: ' + shipInfo + ' • كمية: ' + p.stock + (p.sizes ? ' • مقاسات: ' + escHtml(p.sizes) : '') + '</p></div>' +
                         '</div>' +
                         '<div class="flex gap-1.5 shrink-0">' +
                             '<button type="button" onclick="window.adminEditProduct(' + p.id + ')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold cursor-pointer">تعديل</button>' +
@@ -1808,6 +1929,8 @@
             const existing = id ? state.products.find(function(x) { return x.id == id; }) : null;
             const imgVal = tempUploadedProductImg || document.getElementById('ap-img-url').value.trim() || (existing ? existing.img : 'https://placehold.co/400x400/e2e8f0/0f172a?text=Product');
             const parsedSizes = parseSizes(document.getElementById('ap-sizes').value);
+            const shipMode = document.getElementById('ap-ship-mode').value || (document.getElementById('ap-freeship').checked ? 'free' : 'default');
+            const shipFee = shipMode === 'custom' ? Math.max(0, Number(document.getElementById('ap-ship-fee').value) || 0) : 0;
             const data = {
                 categoryId: catVal,
                 name: document.getElementById('ap-name').value.trim(),
@@ -1817,7 +1940,9 @@
                 oldPrice: Number(document.getElementById('ap-oldprice').value) || 0,
                 stock: Number(document.getElementById('ap-stock').value),
                 sizes: parsedSizes.join(', '),
-                freeShipping: document.getElementById('ap-freeship').checked,
+                shippingMode: shipMode,
+                shippingFee: shipFee,
+                freeShipping: shipMode === 'free',
                 img: imgVal
             };
             if (id) {
@@ -1841,7 +1966,11 @@
             document.getElementById('ap-sizes').value = p.sizes || '';
             updateAdminSizesPreview();
             document.getElementById('ap-img-url').value = p.img && !p.img.startsWith('data:') ? p.img : '';
-            document.getElementById('ap-freeship').checked = !!p.freeShipping;
+            const mode = p.shippingMode || (p.freeShipping ? 'free' : 'default');
+            document.getElementById('ap-ship-mode').value = mode;
+            document.getElementById('ap-ship-fee').value = mode === 'custom' ? Number(p.shippingFee || 0) : '';
+            handleProductShipModeChange();
+            document.getElementById('ap-freeship').checked = mode === 'free';
             document.getElementById('ap-form-title').textContent = '✏️ تعديل المنتج';
             document.getElementById('ap-cancel-edit').classList.remove('hidden');
         }
@@ -1850,6 +1979,9 @@
             document.getElementById('ap-id').value = '';
             document.getElementById('ap-sizes').value = '';
             updateAdminSizesPreview();
+            document.getElementById('ap-ship-mode').value = 'default';
+            document.getElementById('ap-ship-fee').value = '';
+            handleProductShipModeChange();
             document.getElementById('ap-img-preview').classList.add('hidden');
             document.getElementById('ap-img-status').textContent = '';
             document.getElementById('ap-form-title').textContent = '➕ إضافة منتج جديد';
@@ -1871,9 +2003,16 @@
             renderAdminAll();
         }
         function bulkUpdateShipping(isFree) {
-            if (!selectedBulkIds.size) return;
-            state.products.forEach(function(p) { if (selectedBulkIds.has(p.id)) p.freeShipping = isFree; });
+            if (!selectedBulkIds.size) return showToast('اختر منتجاً أولاً', 'حدد منتجاً أو أكثر من المربعات لتعديل الشحن', true);
+            state.products.forEach(function(p) {
+                if (selectedBulkIds.has(p.id)) {
+                    p.freeShipping = isFree;
+                    p.shippingMode = isFree ? 'free' : 'default';
+                    if (!isFree) p.shippingFee = 0;
+                }
+            });
             saveState(); renderAdminAll(); renderProducts();
+            showToast(isFree ? 'تم تفعيل الشحن المجاني' : 'تم الإرجاع للشحن الافتراضي', 'تم تحديث ' + selectedBulkIds.size + ' منتج بنجاح');
         }
         function openBulkPriceModal() { if (!selectedBulkIds.size) return; openModal('bulk-price-modal'); }
         function applyBulkPriceChange() {
@@ -1886,16 +2025,19 @@
                 else if (mode === 'sub') p.price = Math.max(1, p.price - val);
             });
             saveState(); closeModal('bulk-price-modal'); renderAdminAll(); renderProducts();
+            showToast('تم تحديث الأسعار بنجاح');
         }
         function bulkDeleteProducts() {
             if (!selectedBulkIds.size) return;
             showConfirm('حذف ' + selectedBulkIds.size + ' منتج؟', function() {
                 state.products = state.products.filter(function(p) { return !selectedBulkIds.has(p.id); });
                 selectedBulkIds.clear(); saveState(); renderAdminAll(); renderProducts();
+                showToast('تم حذف المنتجات المحددة');
             });
         }
         function adminUpdateOrderStatus(idx, statusIdx) {
             state.orders[idx].statusIndex = Number(statusIdx); saveState(); renderAdminAll();
+            showToast('تم تحديث حالة الطلب');
         }
         function adminDeleteOrder(idx) {
             showConfirm('حذف الطلب؟', function() { state.orders.splice(idx, 1); saveState(); renderAdminAll(); });
@@ -1904,7 +2046,7 @@
             e.preventDefault();
             state.settings.shippingFee = Number(document.getElementById('as-shipping-fee').value);
             state.settings.freeShippingThreshold = Number(document.getElementById('as-free-threshold').value);
-            saveState(); renderProducts(); showToast('تم الحفظ');
+            saveState(); renderProducts(); showToast('تم حفظ إعدادات الشحن');
         }
         function adminAddCoupon(e) {
             e.preventDefault();
@@ -1912,6 +2054,7 @@
             state.coupons = state.coupons.filter(function(c) { return c.code !== code; });
             state.coupons.push({ code: code, percent: percent, active: true });
             e.target.reset(); saveState(); renderAdminAll();
+            showToast('تم إنشاء الكود ' + code);
         }
         function adminToggleCoupon(idx) {
             state.coupons[idx].active = state.coupons[idx].active === false; saveState(); renderAdminAll();
@@ -1936,6 +2079,7 @@
             }
             document.getElementById('admin-rev-form').reset(); document.getElementById('ar-id').value = '';
             saveState(); renderAdminAll(); renderReviews();
+            showToast('تم حفظ التقييم');
         }
         function adminEditReview(id) {
             const r = state.reviews.find(function(x) { return x.id === id; }); if (!r) return;
@@ -2052,6 +2196,8 @@
             handleProductImageUpload: handleProductImageUpload,
             handleCatImageUpload: handleCatImageUpload,
             handleHeroImageUpload: handleHeroImageUpload,
+            handleProductShipModeChange: handleProductShipModeChange,
+            syncShipModeFromCheckbox: syncShipModeFromCheckbox,
             adminSaveCategory: adminSaveCategory,
             adminEditCategory: adminEditCategory,
             resetAdminCatForm: resetAdminCatForm,
@@ -2089,6 +2235,7 @@
         state.visits = (typeof state.visits === 'number' ? state.visits : 0) + 1;
         saveState();
         renderAllViews();
+        startRealtimeCloudSync();
     </script>
 </body>
 </html>
